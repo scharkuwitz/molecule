@@ -1,4 +1,22 @@
 services:
+  # The only entry point: http://localhost (or the server's address).
+  # /api/* goes to backend, everything else to frontend. See caddy/Caddyfile.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates
+      - caddy-config:/config
+    depends_on:
+      - backend
+      - frontend
+
+  # Reachable only inside the Docker network, as backend:8000.
   backend:
     build: ./backend
     env_file: .env
@@ -6,10 +24,8 @@ services:
       DATABASE_PATH: /data/graphs.db
     volumes:
       - graph-data:/data
-    ports:
-      - "8000:8000"
 
-  # Production build of the frontend: http://localhost:3000
+  # Reachable only inside the Docker network, as frontend:80.
   frontend:
     build:
       context: ./frontend
@@ -17,10 +33,8 @@ services:
         BACKEND_URL: http://backend:8000
     depends_on:
       - backend
-    ports:
-      - "3000:3000"
 
-  # Live-reload dev server: http://localhost:3001
+  # Live-reload dev server, only on this machine: http://localhost:3001
   # Start with: docker compose --profile dev up backend frontend-dev
   frontend-dev:
     profiles: ["dev"]
@@ -37,8 +51,10 @@ services:
     depends_on:
       - backend
     ports:
-      - "3001:3000"
+      - "127.0.0.1:3001:3000" # localhost only, never exposed to the network
 
 volumes:
   graph-data:
   frontend-node-modules:
+  caddy-data:
+  caddy-config:

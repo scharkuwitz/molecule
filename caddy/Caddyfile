@@ -1,0 +1,23 @@
+# Plain HTTP on port 80 for any hostname. HTTPS comes later.
+:80 {
+	# One JSON line per request, written to stdout (see `docker compose logs caddy`).
+	log {
+		output stdout
+		format json
+	}
+
+	# Uploads larger than 1 MB are rejected here with 413 and never reach the backend.
+	request_body /api/graphs* {
+		max_size 1MB
+	}
+
+	# API calls go to FastAPI with the /api prefix kept (handle does not strip it).
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Everything else is the web page.
+	handle {
+		reverse_proxy frontend:80
+	}
+}

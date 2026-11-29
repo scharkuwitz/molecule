@@ -18,11 +18,13 @@ Click a node to highlight its relations.
 
 | Part | Stack |
 |---|---|
+| `caddy/` | Caddy reverse proxy, the only entry point |
 | `backend/` | Python, FastAPI, OpenAI SDK, SQLite |
 | `frontend/` | Next.js, React, Cytoscape.js |
 
-Everything runs in Docker Compose. The frontend calls the backend only through relative `/api` URLs,
-so the same build works on any host.
+Everything runs in Docker Compose. Caddy listens on port 80 and sends `/api/*` to the backend and
+everything else to the frontend; neither is reachable directly. The page calls the backend only
+through relative `/api` URLs, so the same build works on any host.
 
 ## Quick start
 
@@ -33,8 +35,8 @@ cp .env.example .env        # then set OPENAI_API_KEY and OPENAI_MODEL
 docker compose up --build -d
 ```
 
-- App: http://localhost:3000
-- API docs: http://localhost:8000/api/docs
+- App: http://localhost (or the server's address)
+- API docs: http://localhost/api/docs
 
 ## Commands
 
@@ -43,8 +45,9 @@ docker compose up --build -d
 | Start | `docker compose up --build -d` |
 | Stop | `docker compose down` |
 | Logs | `docker compose logs -f` |
+| Access logs (JSON) | `docker compose logs -f caddy` |
 | Backend tests | `docker compose run --rm backend python -m pytest -v` |
-| Frontend with live reload (port 3001) | `docker compose --profile dev up backend frontend-dev` |
+| Frontend with live reload (http://localhost:3001, this machine only) | `docker compose --profile dev up backend frontend-dev` |
 
 ## API
 
@@ -57,6 +60,7 @@ docker compose up --build -d
 | DELETE | `/api/graphs/{id}` | Delete a graph |
 
 Errors are JSON `{"detail": "..."}`: `400` for invalid files, `404` for unknown graphs, `502` when OpenAI fails.
+Request bodies over 1 MB are rejected by Caddy with `413`.
 
 ## Configuration
 
