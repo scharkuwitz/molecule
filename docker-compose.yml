@@ -1,8 +1,17 @@
+# Rotated container logs: at most 5 files x 10 MB = 50 MB per container.
+# Every service must use it (logging: *default-logging).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   # The only entry point: http://localhost (or the server's address).
   # /api/* goes to backend, everything else to frontend. See caddy/Caddyfile.
   caddy:
     image: caddy:2
+    logging: *default-logging
     restart: unless-stopped
     ports:
       - "80:80"
@@ -19,6 +28,7 @@ services:
   # Reachable only inside the Docker network, as backend:8000.
   backend:
     build: ./backend
+    logging: *default-logging
     env_file: .env
     environment:
       DATABASE_PATH: /data/graphs.db
@@ -27,6 +37,7 @@ services:
 
   # Reachable only inside the Docker network, as frontend:80.
   frontend:
+    logging: *default-logging
     build:
       context: ./frontend
       args:
@@ -39,6 +50,7 @@ services:
   frontend-dev:
     profiles: ["dev"]
     image: node:24-alpine
+    logging: *default-logging
     working_dir: /app
     command: sh -c "npm ci && npm run dev"
     environment:
