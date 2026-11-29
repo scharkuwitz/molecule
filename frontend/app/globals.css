@@ -1,0 +1,177 @@
+/* System fonts only: nothing is downloaded from the internet. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1d2433;
+  background: #f5f6f8;
+}
+
+main {
+  display: flex;
+  height: 100vh;
+}
+
+aside {
+  width: 340px;
+  padding: 20px;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid #e1e4ea;
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 14px;
+  margin: 24px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6475;
+}
+
+p {
+  margin: 4px 0;
+}
+
+.muted {
+  color: #7a8294;
+  font-size: 13px;
+}
+
+.center {
+  margin: auto;
+}
+
+/* Upload area */
+.drop {
+  padding: 24px 16px;
+  text-align: center;
+  border: 2px dashed #b6bfd0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.drop:hover,
+.drop.over {
+  background: #eef1fd;
+  border-color: #4f6bed;
+}
+
+.drop.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Status and errors */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #b6bfd0;
+  border-top-color: #4f6bed;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #a61b1b;
+  background: #fdecec;
+  border: 1px solid #f3c2c2;
+  border-radius: 8px;
+}
+
+/* Saved graphs list */
+.graphs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.graphs li {
+  display: flex;
+  border: 1px solid #e1e4ea;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.graphs li.active {
+  border-color: #4f6bed;
+  background: #eef1fd;
+}
+
+.graphs button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.graphs button:disabled {
+  cursor: not-allowed;
+}
+
+.graphs .open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.graphs .delete {
+  padding: 0 12px;
+  color: #7a8294;
+}
+
+.graphs .delete:hover:not(:disabled) {
+  color: #a61b1b;
+}
+
+/* Graph viewer */
+.viewer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.viewer header {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e1e4ea;
+}
+
+.graph {
+  flex: 1;
+  background: #fff;
+}

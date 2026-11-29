@@ -1,0 +1,10 @@
+# web framework + server
+fastapi
+uvicorn
+# needed by FastAPI to receive file uploads
+python-multipart
+# official OpenAI SDK
+openai
+# tests only
+pytest
+httpx

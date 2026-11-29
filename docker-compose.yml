@@ -1,0 +1,44 @@
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/graphs.db
+    volumes:
+      - graph-data:/data
+    ports:
+      - "8000:8000"
+
+  # Production build of the frontend: http://localhost:3000
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  # Live-reload dev server: http://localhost:3001
+  # Start with: docker compose --profile dev up backend frontend-dev
+  frontend-dev:
+    profiles: ["dev"]
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    environment:
+      BACKEND_URL: http://backend:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true" # notice file edits made on Windows
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - backend
+    ports:
+      - "3001:3000"
+
+volumes:
+  graph-data:
+  frontend-node-modules:
